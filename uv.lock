@@ -388,8 +388,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastmcp", specifier = ">=3.2.4" },
-    { name = "temporalio", specifier = ">=1.26.0" },
+    { name = "fastmcp", specifier = "==3.2.4" },
+    { name = "temporalio", specifier = "==1.26.0" },
 ]
 
 [[package]]
