@@ -58,7 +58,19 @@ cd invoice-mcp-tutorial
 uv sync
 ```
 
-This creates a virtual environment and installs `fastmcp` and `temporalio` from `pyproject.toml`.
+This creates a virtual environment and installs dependencies from `pyproject.toml`, resolved exactly by **`uv.lock`**.
+
+**Frozen installs**
+
+- **`uv.lock`** — full resolution for `uv sync` (commit this file).
+- **`requirements.txt`** — same resolution exported for `pip` (`python -m pip install -r requirements.txt`). Regenerate after dependency changes:
+
+  ```bash
+  uv lock
+  uv export --format requirements-txt --no-hashes --no-annotate -o requirements.txt
+  ```
+
+Direct dependencies in `pyproject.toml` use **pinned** versions (`==`) so upgrades are explicit.
 
 ---
 
@@ -74,6 +86,22 @@ temporal server start-dev --db-filename temporal.db
 `--db-filename temporal.db` stores dev-server state in **`temporal.db`** (SQLite) so workflows survive a restart. Without it, the dev server uses an in-memory DB and history is lost when you stop the process. The file is listed in `.gitignore`.
 
 Leave this process running. The app connects to `localhost:7233` (see `worker.py` and `invoice_server.py`).
+
+### View workflows in the Web UI
+
+The dev server also starts the **Temporal Web UI** (default **http://localhost:8233** unless you override it in the CLI).
+
+Open the workflow list for the **`default`** namespace here:
+
+**[http://localhost:8233/namespaces/default/workflows](http://localhost:8233/namespaces/default/workflows)**
+
+From that page you can:
+
+- Find runs by **Workflow ID** — this project uses `invoice-{invoice_id}` (for example `invoice-INV-001` after `process_invoice` with `"id": "INV-001"`).
+- Scan **Status** (Running, Completed, Failed, Timed Out, etc.) and **Workflow Type** (`InvoiceWorkflow`).
+- Click a row to open the **execution**: inspect **event history** (signals, timers, activities), **pending activities**, and other details useful when debugging why a run is stuck or what happened after approve/reject.
+
+If the UI does not load, confirm the dev server is still running and that nothing else is using port **8233**.
 
 ---
 
@@ -168,6 +196,8 @@ In Cursor chat, you can ask the agent to process an invoice, then approve or rej
 
 | File | Role |
 |------|------|
+| `uv.lock` | Frozen dependency graph for `uv sync`. |
+| `requirements.txt` | Frozen transitive pins for `pip install -r`. |
 | `invoice_server.py` | FastMCP server: Temporal client, tools. |
 | `worker.py` | Temporal worker: same task queue as `start_workflow`. |
 | `workflow.py` | `InvoiceWorkflow`: approval wait, payment activities. |
