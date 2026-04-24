@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "invoice-processor": {
+      "type": "stdio",
+      "command": "${userHome}/.local/bin/uv",
+      "args": [
+        "--directory",
+        "${workspaceFolder}",
+        "run",
+        "invoice_server.py"
+      ]
+    }
+  }
+}
